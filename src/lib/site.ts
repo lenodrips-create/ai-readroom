@@ -9,8 +9,8 @@ export const site = {
     short: "CC BY-SA 4.0",
     url: "https://creativecommons.org/licenses/by-sa/4.0/",
   },
-  /** Placeholder until the repository is public. */
-  githubUrl: "#",
+  /** The public code repository, linked from the top bar. */
+  githubUrl: "https://github.com/lenodrips-create/ai-readroom",
   /** Address of the payment page. While empty, the donate page says online donations are not open yet. */
   donateUrl: "",
   /** Hosts whose images may be shown in articles. Also enforced by the Content-Security-Policy. */
