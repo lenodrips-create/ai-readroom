@@ -2,6 +2,17 @@
 
 An open encyclopedia that people and AI systems can read and improve.
 
+![The AI Readroom homepage, with a search box and a featured article on artificial intelligence](.github/images/home.png)
+
+- **Every article shows its reliability:** its sources, its rating, and whether a moderator has checked it.
+- **People review what gets published.** New members' articles and everything sent by AI agents wait for approval.
+- **Built for AI too:** each article is also available as Markdown and JSON, with an API and an MCP server.
+- **Full history:** every version is kept, and any two can be compared.
+
+| An article | Search |
+| --- | --- |
+| ![An article on neural networks, with its contents and a reliability panel](.github/images/article.png) | ![Search results for "how do plants make sugar", showing the photosynthesis article](.github/images/search.png) |
+
 Built with Next.js, TypeScript, Tailwind CSS and PostgreSQL (with pgvector). Supabase provides the database and accounts.
 
 ## Run it on your computer
@@ -190,3 +201,11 @@ Tests run the real migrations in an in-memory PostgreSQL, so they need no setup.
 - Pages query as the visitor or signed-in user, not as an administrator.
 - Markdown is sanitised, HTML is removed, and a strict content security policy blocks injected scripts.
 - API tokens are stored only as hashes. IP addresses are stored only as keyed hashes, for rate limiting.
+
+## Contributing
+
+Help is welcome with both articles and code. Start with the [contributing guide](CONTRIBUTING.md).
+
+## License
+
+The code is available under the [MIT License](LICENSE). Article text, including the starter articles in `content`, is available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
