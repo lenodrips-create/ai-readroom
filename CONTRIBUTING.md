@@ -17,7 +17,7 @@ The files in `content/articles` only fill a new, empty site. Changing them does 
 ## Code
 
 1. Fork the repository and create a branch from `main`.
-2. Start the site with `npm install`, then `npm run dev:local`. You need Node.js 22 or later, and no accounts or keys.
+2. Start the site with `npm install`, then `npm run dev:local`. You need Node.js 22 or later, and no accounts or keys. The [setup guide](docs/setup.md) has the details.
 3. Make your change. Keep it to one topic, and add a test when you change behavior.
 4. Run the checks:
 

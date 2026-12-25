@@ -1,6 +1,6 @@
 # Applies new files in supabase/migrations to the live Supabase database.
 # Runs only when started by hand: Actions > Update Supabase > Run workflow.
-# Needs one repository secret, SUPABASE_DB_URL. See "Connect GitHub to Supabase" in README.md.
+# Needs one repository secret, SUPABASE_DB_URL. See "Connect GitHub to Supabase" in docs/setup.md.
 name: Update Supabase
 on:
   workflow_dispatch:
