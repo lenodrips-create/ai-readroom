@@ -1,15 +1,25 @@
+"use client";
 import Link from "next/link";
-import { signOut } from "@/server/actions/account";
+import { useRouter } from "next/navigation";
+import { useEffect } from "react";
+import { signOut } from "@/actions/account";
 import { site } from "@/lib/site";
 import type { Category } from "@/lib/types";
-import { canModerate, isAdmin, type Viewer } from "@/server/viewer";
+import { setNavigate } from "@/data/store";
+import { canModerate, getViewer, isAdmin } from "@/data/viewer";
 import { Logo } from "./logo";
 import { MenuDetails } from "./menu-details";
 import { SideNav } from "./nav";
+import { useData } from "./use-data";
 
 const item = "block w-full px-4 py-2 text-left text-ink hover:bg-wash hover:no-underline";
 
-export function SiteHeader({ viewer, categories }: { viewer: Viewer | null; categories: Category[] }) {
+export function SiteHeader({ categories }: { categories: Category[] }) {
+  const router = useRouter();
+  useEffect(() => setNavigate((path) => router.push(path)), [router]);
+  // Undefined until the browser knows whether someone is signed in.
+  const viewer = useData(getViewer, undefined);
+  const signIn = viewer === null ? "" : "invisible";
   return (
     <header className="no-print relative border-b border-[#8c9095]">
       <div className="flex min-h-[4.25rem] items-center justify-between gap-4 sm:min-h-[5.25rem] sm:px-3.5">
@@ -23,9 +33,9 @@ export function SiteHeader({ viewer, categories }: { viewer: Viewer | null; cate
               <Link className={item} href={`/contributors/${viewer.username}`}>Your profile</Link>
               <Link className={item} href="/account">Account and drafts</Link>
               {canModerate(viewer) && !isAdmin(viewer) && <Link className={item} href="/moderation">Moderation</Link>}
-              <form action={signOut} className="border-t border-hairline"><button className={item}>Sign out</button></form>
+              <button className={`${item} border-t border-hairline`} onClick={signOut}>Sign out</button>
             </MenuDetails>
-          ) : <Link href="/login" className="hidden text-ink lg:block">Sign in</Link>}
+          ) : <Link href="/login" className={`hidden text-ink lg:block ${signIn}`}>Sign in</Link>}
           <Link href="/donate" className="btn hidden px-4 text-[1.1rem] sm:inline-flex">Donate</Link>
           <MenuDetails label="Menu" className="lg:hidden" wide>
             <div className="grid gap-x-8 px-4 py-4 sm:grid-cols-2">
@@ -36,8 +46,8 @@ export function SiteHeader({ viewer, categories }: { viewer: Viewer | null; cate
                   <Link href="/new" className="btn btn-quiet">Publish</Link>
                   <Link href="/account" className="btn btn-quiet">Account and drafts</Link>
                   {canModerate(viewer) && !isAdmin(viewer) && <Link href="/moderation" className="btn btn-quiet">Moderation</Link>}
-                  <form action={signOut}><button className="btn btn-quiet">Sign out</button></form>
-                </> : <Link href="/login" className="btn btn-quiet">Sign in</Link>}
+                  <button className="btn btn-quiet" onClick={signOut}>Sign out</button>
+                </> : <Link href="/login" className={`btn btn-quiet ${signIn}`}>Sign in</Link>}
                 <Link href="/donate" className="btn sm:hidden">Donate</Link>
               </div>
               <div className="sm:col-span-2 sm:[&_nav]:grid sm:[&_nav]:grid-cols-2 sm:[&_nav]:gap-x-8"><SideNav categories={categories} /></div>

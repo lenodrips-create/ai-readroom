@@ -1,16 +1,16 @@
 "use client";
 import { useState, useTransition } from "react";
-import { rateArticle } from "@/server/actions/articles";
+import { rateArticle } from "@/actions/articles";
 
 const words = ["Poor", "Fair", "Good", "Very good", "Excellent"];
-export function Rating({ articleId, slug, mine }: { articleId: string; slug: string; mine: number | null }) {
+export function Rating({ articleId, mine }: { articleId: string; mine: number | null }) {
   const [score, setScore] = useState(mine);
   const [message, setMessage] = useState("");
   const [pending, start] = useTransition();
   const rate = (n: number) => start(async () => {
     const before = score;
     setScore(n);
-    const r = await rateArticle(articleId, slug, n);
+    const r = await rateArticle(articleId, n);
     if (!r?.ok) setScore(before);
     setMessage(r?.message ?? "");
   });

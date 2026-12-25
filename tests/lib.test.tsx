@@ -6,7 +6,6 @@ import { articleMarkdown, csvCell, jsonForScript } from "@/lib/export";
 import { timeAgo } from "@/lib/format";
 import { parseArticleFile } from "@/lib/frontmatter";
 import { extractHeadings, leadParagraphs, splitPassages } from "@/lib/markdown";
-import { fuseRanks } from "@/lib/rank";
 import type { Article } from "@/lib/types";
 import { articleSchema, reportSchema, safeNext, slugify, sourceSchema } from "@/lib/validation";
 
@@ -50,10 +49,6 @@ describe("text processing", () => {
     expect(rows.map((r) => r.kind)).toEqual(["same", "same", "same", "same", "change", "add"]);
     expect(rows[4].after?.find((p) => p.kind === "add")?.text).toBe("new");
     expect(collapse(rows)[0]).toEqual({ kind: "skip", count: 2 });
-  });
-  it("ranks results found by both searches first", () => {
-    const x = (id: string) => ({ id, score: 1 });
-    expect(fuseRanks([x("a"), x("b")], [x("b"), x("c")]).map((r) => r.id)[0]).toBe("b");
   });
   it("describes elapsed time", () => {
     const now = Date.now();

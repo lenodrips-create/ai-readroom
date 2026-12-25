@@ -4,7 +4,7 @@ There are two ways to help: improve the articles, or improve the code.
 
 ## Articles
 
-Articles are written on the site itself, not on GitHub. Create an account, choose **Publish**, and submit your article or edit. A moderator reviews it before it goes public. The site's contributing guide, at `/docs/contributing`, explains sources and style.
+Articles are written on [the site itself](https://lenodrips-create.github.io/ai-readroom/), not on GitHub. Create an account, choose **Publish**, and submit your article or edit. A moderator reviews it before it goes public. The site's [contributing guide](https://lenodrips-create.github.io/ai-readroom/docs/contributing/) explains sources and style.
 
 The files in `content/articles` only fill a new, empty site. Changing them does not change articles that are already published.
 
@@ -30,6 +30,7 @@ The files in `content/articles` only fill a new, empty site. Changing them does 
 ### Good to know
 
 - **Database changes** go in a new file in `supabase/migrations`. Never edit a migration that is already on `main`, because it has already run on the live database.
+- **Everything in `src` is public,** because it runs in the visitor's browser. Never put a secret there.
 - **Access rules live in the database.** A new table needs row-level security, and changes to data go through functions that check the user's role.
 - **Never commit keys, passwords or `.env` files** other than `.env.example` and `.env.development`.
 - **Keep the design plain:** Libre Baskerville headings, Inter for the interface, and no gradients or made-up numbers.

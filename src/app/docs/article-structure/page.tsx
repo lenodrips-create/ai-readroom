@@ -5,7 +5,7 @@ export default function Page() {
 ## Parts of an article
 
 1. **Title.** The common name of the topic, in sentence case. Add a short qualifier only when a name is ambiguous.
-2. **Summary.** One or two sentences that define the topic. Search results, the API and \`llms.txt\` show it alone, so it must make sense by itself.
+2. **Summary.** One or two sentences that define the topic. Search results and \`llms.txt\` show it alone, so it must make sense by itself.
 3. **Opening.** One to three paragraphs that explain what the topic is and why it matters.
 4. **Sections.** Each covers one question under a clear heading.
 5. **Sources.** Numbered, and cited in the text.

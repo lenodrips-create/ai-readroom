@@ -16,7 +16,7 @@ export default function DonatePage() {
       <div className="mt-8"><ArticleBody content={`
 ## What donations pay for
 
-- Hosting for the website, API and downloads
+- Hosting for the website and downloads
 - The database that stores articles and their full history
 - Search, and the email used for accounts
 

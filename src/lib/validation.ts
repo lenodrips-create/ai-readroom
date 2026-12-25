@@ -71,24 +71,6 @@ export const categorySchema = z.object({
   position: z.coerce.number().int().min(0).max(100_000),
 });
 
-export const listParams = z.object({
-  category: z.string().max(80).optional(),
-  tag: z.string().max(50).optional(),
-  verification: z.enum(verificationStatuses).optional(),
-  updated_since: z.iso.datetime({ offset: true }).or(z.iso.date()).optional(),
-  sort: z.enum(["updated", "title"]).default("updated"),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-  offset: z.coerce.number().int().min(0).max(100_000).default(0),
-});
-export const searchModes = ["hybrid", "keyword", "semantic"] as const;
-export const searchParamsSchema = z.object({
-  q: z.string().trim().min(1, "q is required").max(300),
-  mode: z.enum(searchModes).default("hybrid"),
-  category: z.string().max(80).optional(),
-  limit: z.coerce.number().int().min(1).max(50).default(10),
-  offset: z.coerce.number().int().min(0).max(1000).default(0),
-});
-
 export type FieldErrors = Record<string, string>;
 export function fieldErrors(error: z.ZodError): FieldErrors {
   const out: FieldErrors = {};

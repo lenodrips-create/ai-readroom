@@ -1,11 +1,11 @@
 "use client";
 import { createContext, type ReactNode, startTransition, useActionState, useContext, useEffect, useRef } from "react";
-import type { FormState } from "@/server/actions/result";
+import type { FormState } from "@/actions/result";
 
 const Ctx = createContext<{ state: FormState; pending: boolean }>({ state: null, pending: false });
 type Action = (state: FormState, form: FormData) => Promise<FormState>;
 
-/** A form bound to a server action. It keeps what was typed when there is an error, and works without JavaScript. */
+/** A form bound to an action. It keeps what was typed when there is an error. */
 export function ActionForm({ action, children, className, hideOnSuccess = false, confirm: question }: { action: Action; children: ReactNode; className?: string; hideOnSuccess?: boolean; confirm?: string }) {
   const [state, dispatch, pending] = useActionState(action, null);
   const status = useRef<HTMLParagraphElement>(null);

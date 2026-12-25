@@ -1,10 +1,17 @@
-import { datasets, datasetStream } from "@/server/datasets";
-import { cors, endpoint, preflight, problem, publicCache } from "@/server/http";
+import { allCards, getArticle } from "@/data/articles";
+import { configured } from "@/data/client";
+import { datasets } from "@/data/datasets";
 
-export const OPTIONS = preflight;
-export const GET = (req: Request, ctx: RouteContext<"/datasets/[file]">) => endpoint(req, async () => {
-  const { file } = await ctx.params;
-  if (!Object.hasOwn(datasets, file)) return problem(404, "not_found", `Available files: ${Object.keys(datasets).join(", ")}.`);
-  return new Response(datasetStream(datasets[file]), { headers: { ...cors, "content-type": datasets[file].type, "cache-control": publicCache,
-    "content-disposition": `attachment; filename="ai-readroom-${file}"` } });
-}, 10, "dataset");
+export const dynamic = "force-static";
+export const generateStaticParams = () => Object.keys(datasets).map((file) => ({ file }));
+
+export async function GET(_: Request, { params }: RouteContext<"/datasets/[file]">) {
+  const d = datasets[(await params).file];
+  if (!d) return new Response("Not found\n", { status: 404 });
+  const lines = d.header ? [d.header] : [];
+  const slugs = configured ? (await allCards()).map((a) => a.slug).sort() : [];
+  for (let i = 0; i < slugs.length; i += 10) {
+    for (const a of await Promise.all(slugs.slice(i, i + 10).map(getArticle))) if (a) lines.push(...d.rows(a));
+  }
+  return new Response(lines.map((l) => `${l}\n`).join(""), { headers: { "content-type": d.type } });
+}

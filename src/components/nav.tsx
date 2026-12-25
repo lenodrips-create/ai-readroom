@@ -1,7 +1,10 @@
+"use client";
 import Link from "next/link";
+import { listCategories } from "@/data/articles";
 import type { Category } from "@/lib/types";
+import { useData } from "./use-data";
 
-export function sections(categories: Category[]) {
+function sections(categories: Category[]) {
   const top = categories.slice(0, 7).map((c) => [c.name, `/categories/${c.slug}`] as const);
   return [
     { title: "Explore", links: [["All articles", "/articles"], ["Featured articles", "/featured"], ["By subject", "/categories"], ["A–Z index", "/articles/a-z"]] },
@@ -11,7 +14,9 @@ export function sections(categories: Category[]) {
   ] as { title: string; tight?: boolean; links: (readonly [string, string])[] }[];
 }
 
-export function SideNav({ categories }: { categories: Category[] }) {
+/** `categories` are from when the site was built. The browser then loads the current ones. */
+export function SideNav({ categories: built }: { categories: Category[] }) {
+  const categories = useData(listCategories, built);
   return (
     <nav aria-label="Site" className="text-[1.06rem]">
       {sections(categories).map((s) => (

@@ -1,6 +1,6 @@
 // Local stand-in for Supabase, for development and tests only. No Docker or account needed.
 //  - PostgreSQL (PGlite with pgvector) on port 54322, stored in .local-db/
-//  - The parts of the Supabase Auth API this app uses, on port 54321. Emails are printed here.
+//  - The parts of the Supabase Auth and Data APIs this app uses, on port 54321. Emails are printed here.
 // Usage: node scripts/dev-stack.mjs [--fresh] [--memory]
 import { createHash, createHmac, randomBytes, randomUUID, scryptSync, timingSafeEqual } from "node:crypto";
 import { mkdirSync, readdirSync, readFileSync, rmSync } from "node:fs";
@@ -91,15 +91,44 @@ async function handle(req, url, body) {
   return error(404, "not_found", "Not implemented by the local stand-in");
 }
 
+const signatures = new Map();
+/** Calls a database function with named arguments, as the anon or authenticated role, like Supabase's Data API. */
+async function callFunction(req, name, args) {
+  const user = await bearer(req);
+  if (!signatures.has(name)) signatures.set(name, (await sql.begin((tx) => tx`select proretset as many, prorettype = 'void'::regtype as nothing,
+    coalesce((select jsonb_object_agg(n, format_type(t, null)) from unnest(proargnames[1:pronargs], proargtypes::oid[]) as x(n, t)), '{}') as types
+    from pg_proc where proname = ${name} and pronamespace = 'public'::regnamespace`))[0]);
+  const f = signatures.get(name);
+  if (!f || Object.keys(args).some((k) => !f.types[k])) return [404, { code: "PGRST202", message: `Could not find the function public.${name}` }];
+  const list = Object.keys(args).map((k) => {
+    const type = f.types[k];
+    if (type === "jsonb") return `${k} => $1::text::jsonb -> '${k}'`;
+    if (type.endsWith("[]")) return `${k} => array(select jsonb_array_elements_text($1::text::jsonb -> '${k}'))::${type}`;
+    return `${k} => ($1::text::jsonb ->> '${k}')::${type}`;
+  }).join(", ");
+  try {
+    const [row] = await sql.begin(async (tx) => {
+      await tx`select set_config('request.jwt.claims', ${user ? JSON.stringify({ sub: user.id, role: "authenticated" }) : ""}, true)`;
+      await tx.unsafe(`set local role ${user ? "authenticated" : "anon"}`);
+      return tx.unsafe(f.many ? `select coalesce(jsonb_agg(to_jsonb(r)), '[]') as v from public.${name}(${list}) r` : `select ${f.nothing ? `null::jsonb as v from (select public.${name}(${list})) x` : `to_jsonb(public.${name}(${list})) as v`}`, list ? [JSON.stringify(args)] : []);
+    });
+    return [200, row.v ?? null];
+  } catch (e) { return [e.code === "42501" ? 403 : 400, { code: e.code, message: e.message }]; }
+}
+
+const cors = { "access-control-allow-origin": "*", "access-control-allow-headers": "*, authorization", "access-control-allow-methods": "GET, POST, PUT, OPTIONS", "access-control-max-age": "600" };
 const http = createServer(async (req, res) => {
+  if (req.method === "OPTIONS") return res.writeHead(204, cors).end();
   let raw = ""; for await (const c of req) raw += c;
   let out;
-  try { out = await handle(req, new URL(req.url, "http://localhost"), raw ? JSON.parse(raw) : {}); }
+  const url = new URL(req.url, "http://localhost");
+  const fn = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname)?.[1];
+  try { out = fn ? await callFunction(req, fn, raw ? JSON.parse(raw) : {}) : await handle(req, url, raw ? JSON.parse(raw) : {}); }
   catch (e) { console.error(e); out = error(500, "unexpected_failure", "Local stand-in failed"); }
-  res.writeHead(out[0], { "content-type": "application/json" }).end(out[1] ? JSON.stringify(out[1]) : undefined);
+  res.writeHead(out[0], { ...cors, "content-type": "application/json" }).end(out[0] === 204 ? undefined : JSON.stringify(out[1]));
 });
 const socket = new PGLiteSocketServer({ db, host: "127.0.0.1", port: 54322, maxConnections: 20 });
 await socket.start();
-http.listen(54321, "127.0.0.1", () => console.log("ready: postgres on 54322, auth on 54321"));
+http.listen(54321, "127.0.0.1", () => console.log("ready: postgres on 54322, Supabase stand-in on 54321"));
 let stopping = false;
 for (const s of ["SIGINT", "SIGTERM"]) process.on(s, async () => { if (stopping) return; stopping = true; http.close(); await sql.end({ timeout: 1 }); await socket.stop(); await db.close(); process.exit(0); });

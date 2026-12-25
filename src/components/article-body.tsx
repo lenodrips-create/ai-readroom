@@ -4,7 +4,7 @@ import rehypeSanitize, { defaultSchema } from "rehype-sanitize";
 import rehypeSlug from "rehype-slug";
 import remarkGfm from "remark-gfm";
 import { remarkCitations } from "@/lib/markdown";
-import { site } from "@/lib/site";
+import { href as siteHref, site } from "@/lib/site";
 
 const allowedImage = (src: unknown): src is string => {
   try { const u = new URL(String(src)); return u.protocol === "https:" && (site.imageHosts as readonly string[]).includes(u.hostname); } catch { return false; }
@@ -12,6 +12,7 @@ const allowedImage = (src: unknown): src is string => {
 const components: Components = {
   a: ({ href = "", children }) => {
     if (href.startsWith("#source-")) return <a className="cite" href={href} aria-label={`Source ${href.slice(8)}`}>{children}</a>;
+    if (/^\/[^/].*\.\w+$/.test(href)) return <a href={siteHref(href)}>{children}</a>;
     if (/^[/#](?!\/)/.test(href)) return <Link href={href}>{children}</Link>;
     return <a href={href} rel="nofollow ugc noopener">{children}</a>;
   },

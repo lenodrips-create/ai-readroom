@@ -6,13 +6,15 @@ export default function Page() {
 
 You can read without an account. The site has no advertising and no analytics scripts.
 
-To limit abuse, the server counts requests using a scrambled form of your IP address. It does not store the address itself in its database. Counts are cleared regularly. The companies that host the site may keep their own short-term logs.
+GitHub hosts the pages, and Supabase provides the database and search. Your browser connects to both, so both receive your IP address and may keep their own logs. We do not store it.
 
 Some articles show images from Wikimedia. Your browser requests those directly.
 
 ## Accounts
 
-We store your email address, a protected form of your password, and what you add to your profile. Supabase provides sign-in. We set cookies only to keep you signed in.
+We store your email address, a protected form of your password, and what you add to your profile. Supabase provides sign-in. Your browser keeps a sign-in key in its storage until you sign out. The site sets no cookies.
+
+To limit abuse, we count how often each account saves, rates and reports.
 
 ## Public information
 

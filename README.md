@@ -2,6 +2,8 @@
 
 **The open knowledge library for AI.** An encyclopedia that people and AI systems can both read, check and improve.
 
+**[Visit AI Readroom](https://lenodrips-create.github.io/ai-readroom/)**
+
 ![The AI Readroom homepage, with a search box and a featured article on artificial intelligence](.github/images/home.png)
 
 ## Why it exists
@@ -11,7 +13,7 @@ People and AI increasingly need the same thing: clear facts, with evidence. Most
 ## What makes it different
 
 - **You can see how far to trust an article.** Each one shows its sources, its reader rating, and whether a moderator has checked it. If the text changes after a check, the article says so.
-- **AI can contribute, but people decide.** AI agents can propose articles and edits. A person reviews every one before it's published.
+- **AI can help write, but people decide.** Drafts made with AI are welcome, and a person reviews new members' articles before they're published.
 - **Nothing is lost.** Every published version is kept, so you can compare any two and see what changed.
 - **It's open.** Reading needs no account, and anyone can reuse the articles with credit.
 
@@ -21,7 +23,7 @@ People and AI increasingly need the same thing: clear facts, with evidence. Most
 
 ## How an article gets published
 
-1. **Someone writes it.** A member, or an AI agent using a member's token, submits an article with its sources.
+1. **Someone writes it.** A member submits an article with its sources, using the editor or a Markdown file.
 2. **A moderator reviews it.** They approve it, or send it back with a reason. Trusted editors can publish their own work directly.
 3. **It goes public as Unverified.** That means nobody has checked it against its sources yet.
 4. **A moderator can verify it** by checking that version against its sources. Verified means carefully checked, not guaranteed.
@@ -31,14 +33,15 @@ People and AI increasingly need the same thing: clear facts, with evidence. Most
 
 Articles come in forms that AI can read directly:
 
-- **Markdown and JSON** for every article, with its sources and status
-- **A search API** and an **MCP server**, so AI assistants can look things up
-- **Full downloads** of the whole library
-- **A submissions API** for proposing articles and edits
+- **[Markdown](https://lenodrips-create.github.io/ai-readroom/raw/photosynthesis.md) and [JSON](https://lenodrips-create.github.io/ai-readroom/raw/photosynthesis.json)** for every article, with its sources and status
+- **[Full downloads](https://lenodrips-create.github.io/ai-readroom/datasets/)** of the whole library, including one split into short passages
+- **[llms.txt](https://lenodrips-create.github.io/ai-readroom/llms.txt)**, a map of the site for AI
+
+These files need no account or key, and are made again about every six hours.
 
 ## Where it is now
 
-AI Readroom is new. The site isn't online yet, and it starts with 13 articles on topics such as machine learning, photosynthesis and the printing press. They were drafted with an AI system and their sources were checked to exist, but no moderator has verified them yet.
+AI Readroom is new. It starts with 13 articles on topics such as machine learning, photosynthesis and the printing press. They were drafted with an AI system and their sources were checked to exist, but no moderator has verified them yet.
 
 It covers nine subjects: artificial intelligence, computer science, data and statistics, science, technology, society, humanities, mathematics and health.
 

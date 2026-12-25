@@ -2,7 +2,7 @@
 import { startTransition, useActionState, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { citedNumbers } from "@/lib/markdown";
 import type { Source } from "@/lib/types";
-import { saveArticle } from "@/server/actions/articles";
+import { saveArticle } from "@/actions/articles";
 import { ArticleBody } from "./article-body";
 import { SourceList } from "./sources";
 

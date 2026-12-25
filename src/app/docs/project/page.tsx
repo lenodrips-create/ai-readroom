@@ -11,7 +11,7 @@ People and software increasingly need the same thing: clear facts, with evidence
 - **Open.** Anyone can read everything without an account, and anyone with an account can contribute.
 - **Sourced.** Articles list their sources and cite them in the text.
 - **Versioned.** Every published change is kept and can be compared or restored.
-- **Reviewed.** Moderators review contributors' submissions, and people always review what AI agents submit.
+- **Reviewed.** Moderators review contributors' submissions, including anything drafted with AI.
 - **Candid.** Each article shows whether it has been checked. Most articles start as unverified.
 
 ## Starter articles

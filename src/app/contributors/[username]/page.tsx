@@ -1,24 +1,17 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { RevisionList } from "@/components/revision-list";
-import { Day, Empty, PageTitle, pageNumber, Pagination } from "@/components/ui";
-import { plural } from "@/lib/format";
-import { roleLabels } from "@/lib/types";
-import { getProfile, listRevisions } from "@/server/articles";
+import { Live } from "@/components/live";
+import { getProfile, listProfiles } from "@/data/articles";
+import { configured } from "@/data/client";
+import view from "@/views/contributor";
+import { paths, prerender } from "../../prerender";
 
 type Props = PageProps<"/contributors/[username]">;
-export const generateMetadata = async ({ params }: Props): Promise<Metadata> => ({ title: (await getProfile((await params).username))?.displayName ?? "Contributor not found" });
-const size = 30;
-export default async function Contributor({ params, searchParams }: Props) {
-  const p = await getProfile((await params).username);
-  if (!p) notFound();
-  const page = pageNumber((await searchParams).page);
-  const { items, total } = await listRevisions(null, { author: p.username, status: "approved", limit: size, offset: (page - 1) * size });
-  return <>
-    <PageTitle eyebrow={roleLabels[p.role]} intro={p.bio || undefined}>{p.displayName}</PageTitle>
-    <p className="mb-8 text-muted">@{p.username}. Joined <Day date={p.createdAt} />. {plural(p.edits, "published edit")}.{p.suspendedAt && " This account is suspended."}{p.website && <> <a href={p.website} rel="nofollow ugc noopener">{new URL(p.website).hostname}</a></>}</p>
-    <h2 className="mb-3 text-[1.4rem]">Published edits</h2>
-    {items.length ? <RevisionList items={items} /> : <Empty>No published edits yet.</Empty>}
-    <Pagination {...{ total, page, size }} href={(n) => `/contributors/${p.username}?page=${n}`} />
-  </>;
+export const generateStaticParams = () => paths("username", async () => (await listProfiles({ activeOnly: true, limit: 100, offset: 0 })).items.map((p) => p.username));
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const p = configured ? await getProfile((await params).username) : null;
+  return { title: p?.displayName ?? "Contributor not found" };
+}
+export default async function Page(props: Props) {
+  const params = await props.params;
+  return <Live view="contributor" params={params}>{await prerender(view, params)}</Live>;
 }

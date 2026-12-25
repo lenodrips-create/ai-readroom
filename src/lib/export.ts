@@ -1,4 +1,4 @@
-import { absoluteUrl, articlePath, site } from "./site";
+import { absoluteUrl, articlePath, rawPath, revisionPath, site } from "./site";
 import { splitPassages } from "./markdown";
 import { type Article, type ArticleCard, type Source, verificationLabels } from "./types";
 
@@ -9,7 +9,7 @@ export function formatSource(s: Source) {
 }
 
 export function citation(a: Pick<ArticleCard, "slug" | "title" | "revisionNumber" | "updatedAt">) {
-  const url = absoluteUrl(`${articlePath(a.slug)}/revisions/${a.revisionNumber}`);
+  const url = absoluteUrl(revisionPath(a.slug, a.revisionNumber));
   const date = a.updatedAt.toISOString().slice(0, 10);
   return {
     text: `“${a.title}.” ${site.name}, revision ${a.revisionNumber}, ${date}. ${url}. ${site.license.short}.`,
@@ -30,9 +30,9 @@ export function metadata(a: ArticleCard) {
     license: site.license.short,
     links: {
       html: absoluteUrl(articlePath(a.slug)),
-      markdown: absoluteUrl(`${articlePath(a.slug)}.md`),
-      json: absoluteUrl(`/api/v1/articles/${a.slug}`),
-      permalink: absoluteUrl(`${articlePath(a.slug)}/revisions/${a.revisionNumber}`),
+      markdown: absoluteUrl(rawPath(a.slug, "md")),
+      json: absoluteUrl(rawPath(a.slug, "json")),
+      permalink: absoluteUrl(revisionPath(a.slug, a.revisionNumber)),
     },
   };
 }

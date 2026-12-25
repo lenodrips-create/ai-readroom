@@ -1,5 +1,5 @@
 import { type Article, verificationLabels, verificationStatuses } from "@/lib/types";
-import { setArticleFlag, setVerification } from "@/server/actions/moderation";
+import { setArticleFlag, setVerification } from "@/actions/moderation";
 import { ActionForm, SelectField, Submit, TextArea } from "./action-form";
 
 export function ModeratorTools({ article }: { article: Article }) {

@@ -1,10 +1,12 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
+import { suggest } from "@/data/articles";
+import { articlePath, href } from "@/lib/site";
 
 interface Suggestion { slug: string; title: string }
 
-/** A normal search form that adds title suggestions. Without JavaScript it still submits to /search. */
+/** A search form that adds title suggestions. */
 export function SearchBox({ defaultValue = "", hidden = {} }: { defaultValue?: string; hidden?: Record<string, string> }) {
   const [value, setValue] = useState(defaultValue);
   const [items, setItems] = useState<Suggestion[]>([]);
@@ -17,14 +19,14 @@ export function SearchBox({ defaultValue = "", hidden = {} }: { defaultValue?: s
   useEffect(() => {
     const q = value.trim();
     if (q.length < 2 || !open) return;
-    const abort = new AbortController();
+    let current = true;
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/suggest?q=${encodeURIComponent(q)}`, { signal: abort.signal });
-        if (res.ok) { setItems(await res.json()); setActive(-1); }
+        const found = await suggest(q);
+        if (current) { setItems(found); setActive(-1); }
       } catch { /* Suggestions are optional; the form still works. */ }
     }, 150);
-    return () => { clearTimeout(timer); abort.abort(); };
+    return () => { current = false; clearTimeout(timer); };
   }, [value, open]);
 
   useEffect(() => {
@@ -38,9 +40,12 @@ export function SearchBox({ defaultValue = "", hidden = {} }: { defaultValue?: s
   }, []);
 
   const shown = open && value.trim().length >= 2 ? items : [];
-  const go = (s: Suggestion) => { setOpen(false); router.push(`/wiki/${s.slug}`); };
+  const go = (s: Suggestion) => { setOpen(false); router.push(articlePath(s.slug)); };
   return (
-    <form action="/search" role="search" className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
+    <form action={href("/search")} role="search" className="relative" onSubmit={(e) => {
+      e.preventDefault(); setOpen(false);
+      router.push(`/search?${new URLSearchParams({ ...hidden, q: value.trim() })}`);
+    }} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false); }}>
       {Object.entries(hidden).map(([k, v]) => <input key={k} type="hidden" name={k} value={v} />)}
       <svg aria-hidden viewBox="0 0 24 24" className="pointer-events-none absolute top-1/2 left-4 size-6 -translate-y-1/2 fill-none stroke-body stroke-[1.7]"><circle cx="11" cy="11" r="7.5" /><path d="m16.5 16.5 5 5" /></svg>
       <input ref={input} name="q" type="search" required maxLength={300} autoComplete="off" placeholder="Search the readroom" aria-label="Search the readroom"
