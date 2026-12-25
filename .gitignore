@@ -1,0 +1,17 @@
+node_modules/
+.next/
+.netlify/
+.local-db/
+next-env.d.ts
+*.tsbuildinfo
+.DS_Store
+
+# Settings and secrets. Only the two files below are shared, and neither holds a real key.
+.env*
+!.env.example
+!.env.development
+*.pem
+*.key
+.claude/settings.local.json
+supabase/.temp/
+supabase/.branches/

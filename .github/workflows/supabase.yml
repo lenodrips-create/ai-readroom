@@ -1,0 +1,31 @@
+# Applies new files in supabase/migrations to the live Supabase database.
+# Runs only when started by hand: Actions > Update Supabase > Run workflow.
+# Needs one repository secret, SUPABASE_DB_URL. See "Connect GitHub to Supabase" in README.md.
+name: Update Supabase
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply the changes. Leave unticked to only list them.
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency: supabase
+jobs:
+  migrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+      - name: List pending changes
+        run: supabase db push --dry-run --remote="$SUPABASE_DB_URL"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Apply them
+        if: inputs.apply
+        run: supabase db push --yes --remote="$SUPABASE_DB_URL"
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
